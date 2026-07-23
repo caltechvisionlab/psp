@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="description" content="Project page for Progressive Seed Pruning (PSP): Inference-Time Scaling of Diffusion Models via Progressive Seed Pruning">
+    <meta property="og:title" content="Inference-Time Scaling of Diffusion Models via Progressive Seed Pruning"/>
+    <meta property="og:description" content="Project page for PSP: Inference-Time Scaling of Diffusion Models via Progressive Seed Pruning"/>
+    <meta property="og:url" content="https://vision.caltech.edu/psp/"/>
+    <meta property="og:image" content="https://vision.caltech.edu/psp/static/images/teaser.jpg"/>
+    <meta property="og:image:width" content="2200"/>
+    <meta property="og:image:height" content="1517"/>
+
+    <meta name="twitter:title" content="Inference-Time Scaling of Diffusion Models via Progressive Seed Pruning">
+    <meta name="twitter:description" content="Project page for PSP: Inference-Time Scaling of Diffusion Models via Progressive Seed Pruning">
+    <meta name="twitter:image" content="https://vision.caltech.edu/psp/static/images/teaser.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="keywords" content="diffusion models, flow matching, inference-time scaling, reward-guided generation, prompt alignment, particle filtering, seed pruning, PSP, best-of-N, FK-Steering, DSearch, GenEval">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>PSP: Progressive Seed Pruning</title>
+    <link rel="icon" type="image/x-icon" href="static/images/favicon_vision_lab.ico">
+
+    <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+
+    <link rel="stylesheet" href="static/css/bulma.min.css">
+    <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
+    <link rel="stylesheet" href="static/css/bulma-slider.min.css">
+    <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+    <link rel="stylesheet" href="static/css/index.css">
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script defer src="static/js/fontawesome.all.min.js"></script>
+    <script src="static/js/bulma-carousel.min.js"></script>
+    <script src="static/js/bulma-slider.min.js"></script>
+    <script src="static/js/index.js"></script>
+    <script src="static/js/psp.js"></script>
+
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async
+            src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+</head>
+<body>
+
+<section class="hero">
+    <div class="hero-body">
+        <div class="container is-max-desktop">
+            <div class="columns is-centered">
+                <div class="column has-text-centered">
+                    <h1 class="title is-1 publication-title">Inference-Time Scaling of Diffusion Models via Progressive Seed Pruning</h1>
+                    <div class="is-size-5 publication-authors">
+                        <span class="author-block">
+                            <a href="#" target="_blank">Rog&eacute;rio Guimar&atilde;es</a>,
+                        </span>
+                        <span class="author-block">
+                            <a href="https://www.vision.caltech.edu/" target="_blank">Pietro Perona</a>
+                        </span>
+                    </div>
+
+                    <div class="is-size-5 publication-authors">
+                        <span class="author-block">California Institute of Technology</span>
+                    </div>
+
+                    <div class="column has-text-centered">
+                        <div class="publication-links">
+                            <span class="link-block">
+                                <a href="#" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                                    <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                                    <span>Paper</span>
+                                </a>
+                            </span>
+
+                            <span class="link-block">
+                                <a href="https://github.com/rogerioagjr/psp" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                                    <span class="icon"><i class="fab fa-github"></i></span>
+                                    <span>Code</span>
+                                </a>
+                            </span>
+
+                            <span class="link-block">
+                                <a href="#" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                                    <span class="icon"><i class="ai ai-arxiv"></i></span>
+                                    <span>arXiv</span>
+                                </a>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Teaser -->
+<section class="hero teaser">
+    <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+            <div class="column is-five-fifths">
+                <div class="hero-body">
+                    <img src="static/images/teaser.jpg" alt="PSP teaser: examples of image generation improvement with PSP"/>
+                    <h2 class="subtitle has-text-justified">
+                        <b>Examples of image generation improvement with PSP.</b> SDXL generations using a standard
+                        sampler and three gradient-free inference-time scaling strategies under a fixed compute
+                        multiplier $\bar{N}=4$: Best-of-N, FK-Steering (importance-sampling based), and our
+                        <b>Progressive Seed Pruning (PSP)</b>. We show examples from GenEval prompts in which PSP
+                        improves on Best-of-N and FK-Steering, satisfying prompt constraints.
+                    </h2>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Abstract -->
+<section class="section hero is-light">
+    <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+            <div class="column is-full">
+                <h2 class="title is-3">Abstract</h2>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section hero is-small">
+    <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+            <div class="column is-four-fifths">
+                <div class="content has-text-justified abstract-block">
+                    <p>
+                        Diffusion and flow-matching models dominate conditional image generation, yet
+                        inference-time scaling for these models is far less developed than for autoregressive
+                        language models. Because final quality is highly sensitive to the initial noise seed, many
+                        approaches spend extra compute on seed search or resampling under a black-box reward, but
+                        typically maintain a constant memory footprint throughout inference. We show that relaxing
+                        this constraint enables an underexplored inference-time scaling axis: by front-loading
+                        exploration, evaluating many seeds early, and pruning aggressively, we can use a fixed
+                        compute budget more effectively. <b>Progressive Seed Pruning (PSP)</b> scores intermediate
+                        denoised estimates and progressively narrows the candidate set so that only promising
+                        trajectories are fully denoised, while keeping the total number of model evaluations fixed.
+                        Across diffusion and flow-matching backbones, PSP consistently improves reward-guided
+                        selection and achieves higher GenEval scores (automated) and better human evaluation on
+                        prompt-alignment than best-of-$N$, importance-sampling, and tree-search baselines at matched
+                        compute.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Method -->
+<section class="section hero is-light">
+    <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+            <div class="column is-full">
+                <h2 class="title is-3">Method</h2>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section hero is-small">
+    <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+            <div class="column is-four-fifths">
+                <img src="static/images/methods_trajectories.png" alt="Compute allocation profiles for inference-time scaling"/>
+                <div class="content has-text-justified">
+                    <p>
+                        <b>Compute allocation profiles for inference-time scaling.</b> <i>Top:</i> example reward
+                        trajectories (ImageReward) over denoising progress for multiple candidates. <i>Bottom:</i>
+                        compute allocated per candidate as a function of progress. <i>Left:</i> Best-of-N runs $N$
+                        full trajectories and selects the best final reward. <i>Middle:</i> importance-sampling-style
+                        methods (e.g., FK-Steering) maintain a constant particle count and periodically resample
+                        based on intermediate rewards (red crosses indicate discarded samples). <i>Right:</i> PSP
+                        starts with more candidates and prunes low-reward trajectories early, concentrating the
+                        remaining denoising budget on a shrinking survivor set. In this illustration, PSP considers
+                        twice as many initial seeds as the other methods under the same total number of denoising
+                        steps.
+                    </p>
+                </div>
+
+                <div class="tldr-box has-text-left">
+                    <p>
+                        <b>Key idea.</b> Diffusion and flow-matching samplers already compute a denoised estimate
+                        $\hat{x}_0(x_t,t,c)$ at every step as a byproduct of the forward pass. PSP scores this
+                        estimate with an off-the-shelf reward model $r(\hat{x}_0,c)$ and uses it to prune the
+                        candidate pool <i>before</i> full denoising, spending the compute saved on exploring more
+                        initial seeds rather than repeatedly resampling a fixed-size pool.
+                    </p>
+                </div>
+
+                <div class="content has-text-left">
+                    <p><b>Progressive Seed Pruning</b>, at every denoising step $t$ from $T$ down to $1$:</p>
+                    <ol class="method-steps">
+                        <li><b>Predict clean:</b> form the denoised estimate $\hat{x}_0(x_t^i,t,c)$ for each surviving
+                            candidate $x_t^i$, reusing the noise/velocity prediction already produced by the
+                            generator.</li>
+                        <li><b>Score:</b> evaluate a black-box reward $s_t^i = r(\hat{x}_0^{i,t},c)$ on each
+                            estimate.</li>
+                        <li><b>Prune:</b> keep only the top $k_{t-1}$ candidates by score, following a
+                            predetermined schedule.</li>
+                        <li><b>Denoise:</b> advance the surviving candidates one step to $x_{t-1}^i$.</li>
+                    </ol>
+                    <p>
+                        The <b>default schedule</b> starts with $2\bar{N}$ seeds, prunes to $\bar{N}$ at 25% progress,
+                        and prunes again to $\bar{N}/2$ at 50% progress, matching the total compute of running
+                        $\bar{N}$ full trajectories (e.g., Best-of-N) while exploring twice as many initial seeds.
+                        Because computing $\hat{x}_0$ reuses quantities already produced by the generator, PSP adds
+                        no extra generator forward passes over the model evaluations it is budgeted for.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Results -->
+<section class="section hero is-light">
+    <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+            <div class="column is-full">
+                <h2 class="title is-3">Main Results</h2>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section hero is-small">
+    <div class="container is-max-desktop">
+        <div class="column is-full">
+            <div class="content has-text-justified">
+                <p>
+                    We compare standard sampling ($\bar{N}=1$), Best-of-N (BoN), our main importance-sampling
+                    (FK-Steering) and tree-search (DSearch) baselines, and other relevant inference-time compute-scaling
+                    methods for diffusion, namely Noise Trajectory Search (<b>NTS</b>), Rollover Budget Forcing
+                    (<b>RBF</b>), Breadth-First Search (<b>BFS</b>), and SVDD, and PSP. All results use the public
+                    implementation of each method with parameters chosen to match the computational budget, all
+                    guided by the same reward signal: ImageReward. We report the guidance reward (IR), HPS, GenEval,
+                    and human evaluation scores on final images generated from GenEval prompts, averaged over 3
+                    random seeds. PSP achieves the best results in prompt-alignment as measured by automated scores
+                    (GenEval) and human evaluation, across all three backbones.
+                </p>
+            </div>
+
+            <div class="js-tabs">
+                <div class="tabs is-centered is-toggle is-toggle-rounded">
+                    <ul>
+                        <li class="is-active" data-target="main-sd15"><a>Stable Diffusion v1.5</a></li>
+                        <li data-target="main-sdxl"><a>Stable Diffusion XL</a></li>
+                        <li data-target="main-sd35"><a>Stable Diffusion 3.5</a></li>
+                    </ul>
+                </div>
+
+                <div id="main-sd15" class="tab-pane">
+                    <div class="table-container">
+                        <table class="table is-fullwidth is-bordered is-hoverable results-table">
+                            <thead>
+                                <tr><th>Sampler</th><th>$T$</th><th>$\bar{N}$</th><th>IR &uarr;</th><th>HPS &uarr;</th><th>GenEval &uarr;</th><th>Human &uarr;</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Standard</td><td>64</td><td>1</td><td>&minus;0.159</td><td>0.257</td><td>0.434</td><td>0.431</td></tr>
+                                <tr><td>Best-of-N</td><td>64</td><td>4</td><td>0.655</td><td>0.273</td><td>0.542</td><td>0.594</td></tr>
+                                <tr><td>FK-Steering</td><td>64</td><td>4</td><td>0.640</td><td>0.261</td><td>0.531</td><td>0.569</td></tr>
+                                <tr><td>DSearch</td><td>64</td><td>4</td><td>0.783</td><td>0.275</td><td>0.506</td><td>0.514</td></tr>
+                                <tr><td>NTS</td><td>64</td><td>4</td><td>0.485</td><td>0.272</td><td>0.478</td><td>-</td></tr>
+                                <tr><td>RBF</td><td>64</td><td>4</td><td>0.670</td><td>0.274</td><td>0.520</td><td>-</td></tr>
+                                <tr><td>BFS</td><td>64</td><td>4</td><td>0.820</td><td>0.263</td><td>0.564</td><td>-</td></tr>
+                                <tr><td>SVDD</td><td>64</td><td>4</td><td>0.731</td><td>0.272</td><td>0.489</td><td>-</td></tr>
+                                <tr class="psp-row"><td>PSP (ours)</td><td>64</td><td>4</td><td><b>0.827</b></td><td><b>0.278</b></td><td><b>0.574</b></td><td><b>0.624</b></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="main-sdxl" class="tab-pane" style="display:none">
+                    <div class="table-container">
+                        <table class="table is-fullwidth is-bordered is-hoverable results-table">
+                            <thead>
+                                <tr><th>Sampler</th><th>$T$</th><th>$\bar{N}$</th><th>IR &uarr;</th><th>HPS &uarr;</th><th>GenEval &uarr;</th><th>Human &uarr;</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Standard</td><td>64</td><td>1</td><td>0.431</td><td>0.275</td><td>0.529</td><td>0.531</td></tr>
+                                <tr><td>Best-of-N</td><td>64</td><td>4</td><td>1.098</td><td>0.290</td><td>0.629</td><td>0.682</td></tr>
+                                <tr><td>FK-Steering</td><td>64</td><td>4</td><td>1.189</td><td>0.284</td><td>0.627</td><td>0.676</td></tr>
+                                <tr><td>DSearch</td><td>64</td><td>4</td><td>1.186</td><td>0.301</td><td>0.589</td><td>0.649</td></tr>
+                                <tr><td>NTS</td><td>64</td><td>4</td><td>0.967</td><td>0.298</td><td>0.580</td><td>-</td></tr>
+                                <tr><td>RBF</td><td>64</td><td>4</td><td>1.133</td><td><b>0.302</b></td><td>0.618</td><td>-</td></tr>
+                                <tr><td>BFS</td><td>64</td><td>4</td><td><b>1.247</b></td><td>0.285</td><td>0.636</td><td>-</td></tr>
+                                <tr><td>SVDD</td><td>64</td><td>4</td><td>0.682</td><td>0.287</td><td>0.556</td><td>-</td></tr>
+                                <tr class="psp-row"><td>PSP (ours)</td><td>64</td><td>4</td><td>1.224</td><td>0.294</td><td><b>0.645</b></td><td><b>0.713</b></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="main-sd35" class="tab-pane" style="display:none">
+                    <div class="table-container">
+                        <table class="table is-fullwidth is-bordered is-hoverable results-table">
+                            <thead>
+                                <tr><th>Sampler</th><th>$T$</th><th>$\bar{N}$</th><th>IR &uarr;</th><th>HPS &uarr;</th><th>GenEval &uarr;</th><th>Human &uarr;</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Standard</td><td>32</td><td>1</td><td>1.045</td><td>0.297</td><td>0.713</td><td>0.787</td></tr>
+                                <tr><td>Best-of-N</td><td>32</td><td>4</td><td>1.336</td><td>0.304</td><td><b>0.747</b></td><td>0.831</td></tr>
+                                <tr><td>FK-Steering</td><td>32</td><td>4</td><td>1.294</td><td>0.284</td><td>0.742</td><td>0.837</td></tr>
+                                <tr><td>DSearch</td><td>32</td><td>4</td><td>1.144</td><td>0.297</td><td>0.704</td><td>0.824</td></tr>
+                                <tr><td>NTS</td><td>32</td><td>4</td><td>1.086</td><td>0.295</td><td>0.699</td><td>-</td></tr>
+                                <tr><td>RBF</td><td>32</td><td>4</td><td>1.253</td><td>0.296</td><td>0.738</td><td>-</td></tr>
+                                <tr><td>BFS</td><td>32</td><td>4</td><td>1.343</td><td>0.285</td><td><b>0.747</b></td><td>-</td></tr>
+                                <tr><td>SVDD</td><td>32</td><td>4</td><td>1.113</td><td>0.294</td><td>0.719</td><td>-</td></tr>
+                                <tr class="psp-row"><td>PSP (ours)</td><td>32</td><td>4</td><td><b>1.380</b></td><td><b>0.306</b></td><td><b>0.747</b></td><td><b>0.841</b></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content has-text-justified">
+                <p>
+                    Across all backbones, PSP improves over standard inference and outperforms all other methods at
+                    the same compute in prompt alignment, as measured by GenEval score and human evaluation.
+                    Although BFS outperforms PSP in reward maximization with the SDXL backbone, PSP still outperforms
+                    BFS and all methods in GenEval and human scores. This is evidence that PSP is less susceptible to
+                    reward hacking, since it focuses on seed selection rather than interfering with the inference
+                    process through reward-driven resampling. On SD&nbsp;3.5, results also expose a practical
+                    weakness of resampling methods: they require stochasticity to generate diverse children, but
+                    stochasticity can degrade flow-matching generation, with Best-of-N outperforming FK-Steering.
+                    PSP remains effective with deterministic solvers because it allocates compute to seed exploration
+                    and early elimination rather than stochastic branching.
+                </p>
+                <p>
+                    <b>Human evaluation.</b> Results were obtained from 249 online annotators (Prolific, prior
+                    AI-evaluation experience) who answered &ldquo;Does the image align with the prompt?&rdquo; on
+                    8,295 images (553 per method/backbone pair, the number of GenEval prompts), with majority vote
+                    over 3 ratings per image (24,885 ratings total, 80.3% annotator agreement). To our knowledge,
+                    this is the first human evaluation of these inference-time scaling methods for text-to-image
+                    tasks. PSP was the best-evaluated method on all three backbones.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Scaling with compute -->
+<section class="section hero is-light">
+    <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+            <div class="column is-full">
+                <h2 class="title is-3">Scaling with Compute</h2>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section hero is-small">
+    <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+            <div class="column is-four-fifths">
+                <img src="static/images/scaling_strategy.png" alt="Scaling behavior of PSP"/>
+                <div class="content has-text-justified">
+                    <p>
+                        <b>Scaling behavior of PSP.</b> <i>Left:</i> final guidance reward versus compute multiplier
+                        $\bar{N}$, comparing PSP to Best-of-N at matched compute; PSP continues to improve with
+                        increasing $\bar{N}$ and consistently outperforms Best-of-N. <i>Middle:</i> <i>regret</i> of
+                        PSP relative to Best-of-N with double compute that would select the best seed among all
+                        $2\bar{N}$ candidates after full denoising; regret decreases with $\bar{N}$, indicating
+                        pruning becomes increasingly safe at larger budgets. <i>Right:</i> reward versus approximate
+                        FLOPs, showing that inference-time scaling can allow smaller models with larger $\bar{N}$ to
+                        match or surpass larger backbones under similar compute.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Computational overhead -->
+<section class="section hero is-light">
+    <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+            <div class="column is-full">
+                <h2 class="title is-3">Computational Overhead</h2>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section hero is-small">
+    <div class="container is-max-desktop">
+        <div class="column is-full">
+            <div class="content has-text-justified">
+                <p>
+                    PSP adds computational overhead over Best-of-N because its intermediate samples must be decoded
+                    by the VAE and scored by the reward model. We quantify this overhead on a single H200, comparing
+                    PSP, equivalent Best-of-N ($\bar{N}{=}4$), and double-compute Best-of-N ($\bar{N}{=}8$) under the
+                    same setup as the main results table. Across all backbones, PSP adds little runtime over
+                    Best-of-N ($\bar{N}{=}4$) and is close to $2\times$ faster than Best-of-N ($\bar{N}{=}8$).
+                    Relative overhead diminishes with model size, as each diffusion step becomes proportionally more
+                    expensive.
+                </p>
+            </div>
+
+            <div class="table-container">
+                <table class="table is-fullwidth is-bordered is-hoverable results-table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">Model</th>
+                            <th colspan="3">Runtime (s)</th>
+                            <th colspan="3">Peak VRAM (GiB)</th>
+                        </tr>
+                        <tr>
+                            <th>BoN<br><small>$\bar{N}=4$</small></th>
+                            <th>PSP<br><small>$\bar{N}=4$</small></th>
+                            <th>BoN<br><small>$\bar{N}=8$</small></th>
+                            <th>BoN<br><small>$\bar{N}=4$</small></th>
+                            <th>PSP<br><small>$\bar{N}=4$</small></th>
+                            <th>BoN<br><small>$\bar{N}=8$</small></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>SD v1.5</td><td>2.65</td><td>2.99</td><td>4.70</td><td>4.29</td><td>5.30</td><td>5.31</td></tr>
+                        <tr><td>SDXL</td><td>12.48</td><td>13.74</td><td>23.90</td><td>8.28</td><td>13.27</td><td>10.79</td></tr>
+                        <tr><td>SD 3.5</td><td>35.97</td><td>37.59</td><td>71.71</td><td>29.85</td><td>34.85</td><td>33.86</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Tuning -->
+<section class="section hero is-light">
+    <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+            <div class="column is-full">
+                <h2 class="title is-3">Tuning the Pruning Strategy</h2>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section hero is-small">
+    <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+            <div class="column is-five-fifths">
+                <img src="static/images/tuning_comparison.png" alt="Tuning the pruning strategy improves PSP"/>
+                <div class="content has-text-justified">
+                    <p>
+                        <b>Tuning the pruning strategy improves PSP.</b> <i>Left:</i> we compare our default,
+                        off-the-shelf schedule (solid) to the best schedule found by grid search under the same
+                        compute budget (hatched), for IR, HPS, and GenEval. We search on prompts from the IR
+                        Benchmark and report results on prompts from GenEval, using IR as the guidance signal.
+                        <i>Right:</i> visualization of all schedules in the grid search, colored by their performance
+                        on the IR Benchmark. Better schedules appear higher, with jitter added for visualization and
+                        the best and default schedules highlighted.
+                    </p>
+                    <p>
+                        Tuned schedules show little to no improvement over our simple default schedule, indicating
+                        that the default halving strategy is already a good off-the-shelf configuration that
+                        requires no per-task hyperparameter search.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Comparison to finetuned models (DPO) -->
+<section class="section hero is-light">
+    <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+            <div class="column is-full">
+                <h2 class="title is-3">Comparison to Finetuned Models</h2>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section hero is-small">
+    <div class="container is-max-desktop">
+        <div class="column is-full">
+            <div class="content has-text-justified">
+                <p>
+                    Reward models can also be used to <i>finetune</i> generators, amortizing reward optimization
+                    across many future inference calls. We compare against DPO-finetuned backbones trained on the
+                    Pick-a-Pic dataset. PSP applied to a non-finetuned backbone with a modest compute multiplier
+                    already outperforms standard inference on a finetuned backbone, and PSP and finetuning are
+                    complementary: applying PSP on a finetuned backbone yields further improvements and outperforms
+                    Best-of-N under similar compute. Thus, whenever additional inference-time compute is available,
+                    PSP remains beneficial even in the presence of finetuned models.
+                </p>
+            </div>
+
+            <div class="js-tabs">
+                <div class="tabs is-centered is-toggle is-toggle-rounded">
+                    <ul>
+                        <li class="is-active" data-target="dpo-sd15"><a>Stable Diffusion v1.5</a></li>
+                        <li data-target="dpo-sdxl"><a>Stable Diffusion XL</a></li>
+                    </ul>
+                </div>
+
+                <div id="dpo-sd15" class="tab-pane">
+                    <div class="table-container">
+                        <table class="table is-fullwidth is-bordered is-hoverable results-table">
+                            <thead>
+                                <tr><th>DPO</th><th>Sampler</th><th>$T$</th><th>$N$</th><th>IR &uarr;</th><th>GenEval &uarr;</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><i class="fas fa-check" style="color:#2e7d32;"></i></td><td>Standard</td><td>64</td><td>1</td><td>&minus;0.022</td><td>0.454</td></tr>
+                                <tr><td><i class="fas fa-check" style="color:#2e7d32;"></i></td><td>Best-of-N</td><td>64</td><td>4</td><td>0.751</td><td>0.562</td></tr>
+                                <tr><td><i class="fas fa-times" style="color:#c62828;"></i></td><td>PSP (ours)</td><td>64</td><td>4</td><td>0.827</td><td>0.574</td></tr>
+                                <tr class="psp-row"><td><i class="fas fa-check" style="color:#2e7d32;"></i></td><td>PSP (ours)</td><td>64</td><td>4</td><td><b>0.907</b></td><td><b>0.593</b></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="dpo-sdxl" class="tab-pane" style="display:none">
+                    <div class="table-container">
+                        <table class="table is-fullwidth is-bordered is-hoverable results-table">
+                            <thead>
+                                <tr><th>DPO</th><th>Sampler</th><th>$T$</th><th>$N$</th><th>IR &uarr;</th><th>GenEval &uarr;</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><i class="fas fa-check" style="color:#2e7d32;"></i></td><td>Standard</td><td>64</td><td>1</td><td>0.894</td><td>0.581</td></tr>
+                                <tr><td><i class="fas fa-check" style="color:#2e7d32;"></i></td><td>Best-of-N</td><td>64</td><td>4</td><td>1.300</td><td>0.657</td></tr>
+                                <tr><td><i class="fas fa-times" style="color:#c62828;"></i></td><td>PSP (ours)</td><td>64</td><td>4</td><td>1.224</td><td>0.645</td></tr>
+                                <tr class="psp-row"><td><i class="fas fa-check" style="color:#2e7d32;"></i></td><td>PSP (ours)</td><td>64</td><td>4</td><td><b>1.365</b></td><td><b>0.667</b></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PSP over multiple prompts -->
+<section class="section hero is-light">
+    <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+            <div class="column is-full">
+                <h2 class="title is-3">PSP over Multiple Prompts</h2>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section hero is-small">
+    <div class="container is-max-desktop">
+        <div class="column is-full">
+            <div class="content has-text-justified">
+                <p>
+                    Although our primary focus is seed search, PSP applies to any discrete pool of candidates
+                    available at inference time. A practical example is prompt selection: modern systems often
+                    rewrite user prompts to expand and add detail, and different rewrites can substantially change
+                    the quality of the outcome. We apply PSP to select among multiple prompt rewrites for a
+                    <i>fixed</i> noise seed, generating rewrites once per prompt with an LLM and treating them as the
+                    initial candidate set. PSP outperforms Best-of-N at equal compute in this setting, highlighting
+                    another practical advantage over resampling-based methods: importance sampling over prompts
+                    would require a stochastic &ldquo;prompt mutation&rdquo; kernel that repeatedly queries an LLM
+                    during inference, whereas PSP only requires a fixed candidate set generated once.
+                </p>
+            </div>
+
+            <div class="js-tabs">
+                <div class="tabs is-centered is-toggle is-toggle-rounded">
+                    <ul>
+                        <li class="is-active" data-target="mp-sd15"><a>Stable Diffusion v1.5</a></li>
+                        <li data-target="mp-sdxl"><a>Stable Diffusion XL</a></li>
+                    </ul>
+                </div>
+
+                <div id="mp-sd15" class="tab-pane">
+                    <div class="table-container">
+                        <table class="table is-fullwidth is-bordered is-hoverable results-table">
+                            <thead>
+                                <tr><th>Sampler</th><th>$T$</th><th>$N$</th><th>IR &uarr;</th><th>GenEval &uarr;</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Standard</td><td>64</td><td>1</td><td>&minus;0.230</td><td>0.391</td></tr>
+                                <tr><td>Best-of-N</td><td>64</td><td>4</td><td>0.641</td><td>0.512</td></tr>
+                                <tr class="psp-row"><td>PSP (ours)</td><td>64</td><td>4</td><td><b>0.782</b></td><td><b>0.533</b></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="mp-sdxl" class="tab-pane" style="display:none">
+                    <div class="table-container">
+                        <table class="table is-fullwidth is-bordered is-hoverable results-table">
+                            <thead>
+                                <tr><th>Sampler</th><th>$T$</th><th>$N$</th><th>IR &uarr;</th><th>GenEval &uarr;</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Standard</td><td>64</td><td>1</td><td>0.471</td><td>0.501</td></tr>
+                                <tr><td>Best-of-N</td><td>64</td><td>4</td><td>1.256</td><td>0.598</td></tr>
+                                <tr class="psp-row"><td>PSP (ours)</td><td>64</td><td>4</td><td><b>1.319</b></td><td><b>0.604</b></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Predicted clean images -->
+<section class="section hero is-light">
+    <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+            <div class="column is-full">
+                <h2 class="title is-3">Predicted Clean Images ($\hat{x}_0$)</h2>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section hero is-small">
+    <div class="container is-max-desktop">
+        <div class="column is-four-fifths" style="margin: 0 auto;">
+            <div class="content has-text-justified">
+                <p>
+                    PSP relies on scoring the predicted clean image $\hat{x}_0$ at intermediate denoising steps.
+                    These visualizations show, for the prompt <i>&ldquo;a photo of a cow left of a stop sign&rdquo;</i>,
+                    both the noisy latent $x_t$ (top row) and the corresponding predicted clean estimate $\hat{x}_0$
+                    (bottom row) at several points along the denoising trajectory, together with the ImageReward
+                    score of $\hat{x}_0$ at each step. Predicted clean images are far more interpretable than the
+                    noisy samples suggest, and their coarse features, which are the ones most relevant for prompt
+                    alignment, are already largely defined early in the denoising process. This is why
+                    off-the-shelf reward models trained on clean images remain effective when applied to $\hat{x}_0$
+                    at intermediate steps.
+                </p>
+            </div>
+
+            <div class="js-tabs">
+                <div class="tabs is-centered is-toggle is-toggle-rounded">
+                    <ul>
+                        <li class="is-active" data-target="x0-sd15"><a>Stable Diffusion v1.5</a></li>
+                        <li data-target="x0-sdxl"><a>Stable Diffusion XL</a></li>
+                        <li data-target="x0-sd35"><a>Stable Diffusion 3.5</a></li>
+                    </ul>
+                </div>
+                <div id="x0-sd15" class="tab-pane has-text-centered">
+                    <img src="static/images/denoising_trajectory_sd15.jpg" alt="Predicted clean images for Stable Diffusion v1.5"/>
+                </div>
+                <div id="x0-sdxl" class="tab-pane has-text-centered" style="display:none">
+                    <img src="static/images/denoising_trajectory_sdxl.jpg" alt="Predicted clean images for Stable Diffusion XL"/>
+                </div>
+                <div id="x0-sd35" class="tab-pane has-text-centered" style="display:none">
+                    <img src="static/images/denoising_trajectory_sd35.jpg" alt="Predicted clean images for Stable Diffusion 3.5"/>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!--BibTex citation -->
+<section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+        <h2 class="title">BibTeX</h2>
+        <pre><code>@article{guimaraes2026psp,
+  title={Inference-Time Scaling of Diffusion Models via Progressive Seed Pruning},
+  author={Guimaraes, Rogerio and Perona, Pietro},
+  journal={arXiv preprint},
+  year={2026}
+}</code></pre>
+    </div>
+</section>
+<!--End BibTex citation -->
+
+<footer class="footer">
+    <div class="container">
+        <div class="columns is-centered">
+            <div class="column is-8">
+                <div class="content">
+                    <p>
+                        This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a>,
+                        which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+                        This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
